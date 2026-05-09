@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>520告白夜 AI的回响</title>
+  <style>
+    :root {
+      --page-width: min(100vw, 560px);
+      --poster-ratio: 3.97;
+      --accent: #f7d7a1;
+      --digit: #ff1a36;
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #02030b;
+      color: #fff;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .page {
+      width: var(--page-width);
+      position: relative;
+      overflow: hidden;
+      background: #000;
+      --design-w: 1000;
+      --design-h: 3970;
+      --scale: 0.56;
+    }
+
+    .poster {
+      width: 100%;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    .layer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: calc(var(--design-w) * 1px);
+      height: calc(var(--design-h) * 1px);
+      transform: scale(var(--scale));
+      transform-origin: left top;
+      pointer-events: none;
+    }
+
+    .video-main,
+    .video-item {
+      pointer-events: auto;
+      border: 0;
+      background: #000;
+      overflow: hidden;
+      isolation: isolate;
+      transform: translateZ(0);
+    }
+
+    .video-main {
+      position: absolute;
+      left: 70px;
+      top: 2438px;
+      width: 860px;
+      height: 438px;
+      border-radius: 18px;
+      clip-path: inset(0 round 16px);
+    }
+
+    .video-row {
+      position: absolute;
+      left: 57px;
+      top: 3078px;
+      width: 886px;
+      height: 240px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      pointer-events: auto;
+      scroll-snap-type: x mandatory;
+    }
+
+    .video-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .video-track {
+      height: 100%;
+      display: flex;
+      gap: 27px;
+      padding: 0;
+      align-items: flex-start;
+    }
+
+    .video-item {
+      position: relative;
+      flex: 0 0 277px;
+      height: 240px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: #fff;
+      pointer-events: auto;
+      cursor: pointer;
+      scroll-snap-align: start;
+      text-align: center;
+    }
+
+    .video-frame {
+      position: relative;
+      display: block;
+      width: 277px;
+      height: 150px;
+      border-radius: 12px;
+      border: 4px solid #d7bc8d;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .video-frame::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.52);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .video-frame::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-44%, -50%);
+      border-top: 11px solid transparent;
+      border-bottom: 11px solid transparent;
+      border-left: 16px solid rgba(255, 255, 255, 0.92);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .video-thumb {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      width: calc(100% - 8px);
+      height: calc(100% - 8px);
+      object-fit: cover;
+      display: block;
+      z-index: 1;
+    }
+
+    .video-title {
+      display: block;
+      margin-top: 12px;
+      font-size: 16px;
+      line-height: 1.25;
+      color: #ffffff;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .video-main iframe,
+    .video-item iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .video-modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 40;
+      padding: 16px;
+    }
+
+    .video-modal.show {
+      display: flex;
+    }
+
+    .video-modal-panel {
+      position: relative;
+      width: min(92vw, 560px);
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .video-modal-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #000;
+    }
+
+    .video-modal-close {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 0;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.55);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .countdown {
+      position: absolute;
+      left: 132px;
+      top: 3408px;
+      width: 736px;
+      height: 106px;
+      pointer-events: none;
+      color: #fff;
+    }
+
+    .countdown-grid {
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2%;
+      align-items: center;
+      text-align: center;
+    }
+
+    .unit {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.18em;
+      min-width: 0;
+    }
+
+    .num {
+      display: inline-block;
+      font-family: "DIN Alternate", "DIN Condensed", "Arial Narrow", "Courier New", monospace;
+      font-weight: 800;
+      font-size: 86px;
+      line-height: 1;
+      color: var(--digit);
+      letter-spacing: 0.01em;
+      text-shadow: 0 0 8px rgba(255, 20, 53, 0.3);
+      min-width: 2ch;
+    }
+
+    .label {
+      font-size: 56px;
+      color: #f6e6cb;
+      line-height: 1;
+      transform: translateY(-0.12em);
+      white-space: nowrap;
+    }
+
+    .reserve-btn {
+      position: absolute;
+      left: 300px;
+      top: 3616px;
+      width: 400px;
+      height: 74px;
+      pointer-events: auto;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      background: rgba(8, 14, 28, 0.2);
+      color: #ffffff;
+      font-size: 34px;
+      letter-spacing: 0.48em;
+      text-indent: 0.48em;
+      font-weight: 400;
+      cursor: pointer;
+    }
+
+    .layer .reserve-btn {
+      transform: none;
+    }
+
+    .reserve-btn:active {
+      transform: scale(0.985);
+    }
+
+    .reserve-btn.done {
+      border-color: rgba(245, 215, 160, 0.95);
+      color: #f5d7a0;
+      background: rgba(41, 27, 18, 0.34);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 380px) {
+      .video-row {
+        height: 230px;
+      }
+      .video-item {
+        height: 230px;
+      }
+      .video-title {
+        font-size: 14px;
+      }
+      .reserve-btn { letter-spacing: 0.42em; text-indent: 0.42em; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <img class="poster" src="./uploads/images/落地页_移动端33.jpg" alt="520告白夜落地页" />
+
+    <section class="layer">
+      <div class="video-main">
+        <iframe
+          src="https://v.qq.com/txp/iframe/player.html?vid=v0045wc4k28&tiny=0&auto=0"
+          allow="autoplay; fullscreen"
+          allowfullscreen
+          title="主视频"
+        ></iframe>
+      </div>
+
+      <div class="video-row" id="videoRow" aria-label="更多精彩视频横滑列表">
+        <div class="video-track" id="videoTrack"></div>
+      </div>
+
+      <div class="countdown" aria-label="上线倒计时">
+        <div class="countdown-grid">
+          <div class="unit"><span id="d" class="num">00</span><span class="label">天</span></div>
+          <div class="unit"><span id="h" class="num">00</span><span class="label">时</span></div>
+          <div class="unit"><span id="m" class="num">00</span><span class="label">分</span></div>
+          <div class="unit"><span id="s" class="num">00</span><span class="label">秒</span></div>
+        </div>
+      </div>
+
+      <button id="reserveBtn" class="reserve-btn" type="button">立即预约</button>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <div id="videoModal" class="video-modal" aria-hidden="true">
+    <div class="video-modal-panel">
+      <button id="videoModalClose" class="video-modal-close" type="button" aria-label="关闭视频">×</button>
+      <iframe
+        id="videoModalFrame"
+        class="video-modal-frame"
+        src=""
+        allow="autoplay; fullscreen"
+        allowfullscreen
+        title="小视频浮窗播放"
+      ></iframe>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var page = document.querySelector(".page");
+      var DESIGN_WIDTH = 1000;
+      function syncLayerScale() {
+        if (!page) return;
+        var scale = page.clientWidth / DESIGN_WIDTH;
+        page.style.setProperty("--scale", String(scale));
+      }
+
+      syncLayerScale();
+      window.addEventListener("resize", syncLayerScale);
+
+      var target = new Date("2026-05-20T20:00:00+08:00").getTime();
+      var dEl = document.getElementById("d");
+      var hEl = document.getElementById("h");
+      var mEl = document.getElementById("m");
+      var sEl = document.getElementById("s");
+      var reserveBtn = document.getElementById("reserveBtn");
+      var toast = document.getElementById("toast");
+      var videoTrack = document.getElementById("videoTrack");
+      var videoModal = document.getElementById("videoModal");
+      var videoModalFrame = document.getElementById("videoModalFrame");
+      var videoModalClose = document.getElementById("videoModalClose");
+      var reserved = false;
+      var toastTimer = null;
+      var defaultCover = "https://puui.qpic.cn/vpic_cover/v0045wc4k28/v0045wc4k28_hz.jpg/640";
+      var defaultSmallVideos = [
+        { vid: "v0045wc4k28", title: "#AI的新关系#主题MV", cover: defaultCover },
+        { vid: "v0045wc4k28", title: "现场探班视频", cover: defaultCover },
+        { vid: "v0045wc4k28", title: "骁龙·AI的告白 艺术装置", cover: defaultCover },
+        { vid: "v0045wc4k28", title: "#AI的新关系#主题MV", cover: defaultCover },
+        { vid: "v0045wc4k28", title: "现场探班视频", cover: defaultCover },
+        { vid: "v0045wc4k28", title: "骁龙·AI的告白 艺术装置", cover: defaultCover },
+        { vid: "v0045wc4k28", title: "#AI的新关系#主题MV", cover: defaultCover },
+        { vid: "v0045wc4k28", title: "现场探班视频", cover: defaultCover }
+      ];
+      var smallVideos = defaultSmallVideos;
+
+      function pad2(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      function showToast(text) {
+        if (!text) return;
+        toast.textContent = text;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove("show");
+        }, 1600);
+      }
+
+      function openFloatingVideo(vid, title) {
+        if (!videoModal || !videoModalFrame || !vid) return;
+        var src = "https://v.qq.com/txp/iframe/player.html?vid=" + encodeURIComponent(vid) + "&tiny=0&auto=1";
+        videoModalFrame.src = src;
+        videoModal.classList.add("show");
+        videoModal.setAttribute("aria-hidden", "false");
+        if (title) videoModalFrame.title = title;
+      }
+
+      function closeFloatingVideo() {
+        if (!videoModal || !videoModalFrame) return;
+        videoModal.classList.remove("show");
+        videoModal.setAttribute("aria-hidden", "true");
+        videoModalFrame.src = "";
+      }
+
+      function renderSmallVideos() {
+        if (!videoTrack) return;
+        videoTrack.innerHTML = "";
+        smallVideos.forEach(function (item, index) {
+          var card = document.createElement("button");
+          card.type = "button";
+          card.className = "video-item";
+          var titleText = (item && item.title) || ("更多精彩" + (index + 1));
+          card.setAttribute("aria-label", titleText);
+
+          var frame = document.createElement("span");
+          frame.className = "video-frame";
+
+          var thumb = document.createElement("img");
+          thumb.className = "video-thumb";
+          thumb.alt = titleText;
+          thumb.loading = "lazy";
+          thumb.src = (item && item.cover) || defaultCover;
+          frame.appendChild(thumb);
+          card.appendChild(frame);
+
+          var title = document.createElement("span");
+          title.className = "video-title";
+          title.textContent = titleText;
+          card.appendChild(title);
+
+          card.addEventListener("click", function () {
+            openFloatingVideo(item && item.vid ? item.vid : "v0045wc4k28", thumb.alt);
+          });
+          videoTrack.appendChild(card);
+        });
+      }
+
+      function tick() {
+        var now = Date.now();
+        var delta = target - now;
+        if (delta <= 0) {
+          dEl.textContent = "00";
+          hEl.textContent = "00";
+          mEl.textContent = "00";
+          sEl.textContent = "00";
+          return;
+        }
+
+        var allSec = Math.floor(delta / 1000);
+        var day = Math.floor(allSec / 86400);
+        var hour = Math.floor((allSec % 86400) / 3600);
+        var min = Math.floor((allSec % 3600) / 60);
+        var sec = allSec % 60;
+
+        dEl.textContent = pad2(day);
+        hEl.textContent = pad2(hour);
+        mEl.textContent = pad2(min);
+        sEl.textContent = pad2(sec);
+      }
+
+      tick();
+      setInterval(tick, 1000);
+      renderSmallVideos();
+
+      if (videoModalClose) {
+        videoModalClose.addEventListener("click", closeFloatingVideo);
+      }
+      if (videoModal) {
+        videoModal.addEventListener("click", function (event) {
+          if (event.target === videoModal) closeFloatingVideo();
+        });
+      }
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeFloatingVideo();
+      });
+
+      reserveBtn.addEventListener("click", function () {
+        if (reserved) {
+          showToast("你已预约");
+          return;
+        }
+        reserved = true;
+        reserveBtn.classList.add("done");
+        reserveBtn.textContent = "预约成功";
+        showToast("预约成功");
+      });
+    })();
+  </script>
+</body>
+</html>
